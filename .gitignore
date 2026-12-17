@@ -1,0 +1,14 @@
+# Builds
+out/
+out-ci/
+out-pinned/
+cache/
+
+# Dependencies
+dependencies/
+
+# Private files
+.env
+
+# Fuzz and invariant corpus
+.corpus

@@ -1,0 +1,37 @@
+{
+  "convenienceFee": 0.1,
+  "convenienceFeeAmount": "370980818506265",
+  "convenienceFeeRecipient": "0xf0a20057518FAf9cDA82fA82D795a4F4770e1951",
+  "dst": "0x4200000000000000000000000000000000000006",
+  "fromAmount": "1000000000",
+  "gasEstimate": "915225",
+  "minToAmount": "370239227850071797",
+  "simulationBlock": 51906760,
+  "src": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "swaps": [
+    {
+      "amountIn": "1000000000",
+      "amountOut": "370953852890840320",
+      "gasUnits": 915225,
+      "hops": 1,
+      "route": [
+        {
+          "amountIn": "1000000000",
+          "amountOut": "370953852890840320",
+          "direction": "1_0",
+          "pool": "0xf524C1Bc1C64A2C99bc7eccf19EDe9a1d89d5a7C",
+          "tokenIn": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "tokenOut": "0x4200000000000000000000000000000000000006",
+          "type": "tessera"
+        }
+      ]
+    }
+  ],
+  "toAmount": "370609837687759556",
+  "tx": {
+    "data": "0x3f0bde2520605692193a40e908d94bddbc988356cd7f1679eab40000000000000000000000003b9aca00000000000000000005235a9db9eb1ef5075692193a40e908d94bddbc988356cd7f1679eab4f014fbe0ab23705c8a62f8cec9dff1cae2c9e245833589fcd6edb6e08f4c7c32d4f71b54bda02913420000000000000000000000000000000000000655555522005bcae1c2424d474bfd5ed477749e3e9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1f0a20057518faf9cda82fa82d795a4f4770e1951f804f102f302f0020305f92ba4bdea6e760a9003007303060041710301ff",
+    "from": "0xf014FbE0AB23705c8a62F8CeC9DfF1CAE2C9e245",
+    "to": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+    "value": "0"
+  }
+}

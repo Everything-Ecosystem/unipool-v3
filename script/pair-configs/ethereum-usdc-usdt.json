@@ -1,0 +1,48 @@
+{
+  "fees": {
+    "lpSwapFeePips": 17,
+    "protocolSwapFeePips": 0,
+    "burnFeePips": 0,
+    "lpSwapOutFeePips": 0,
+    "swapFeeGamma": 0,
+    "makerFeeLentPips": 100000,
+    "makerFeeNonLentPips": 900000,
+    "utilizationFeeMaxPips": 0,
+    "utilizationKinkBps": 10000,
+    "protocolLoanFeePips": 100,
+    "protocolFeeThresholdDigit0": 0,
+    "protocolFeeThresholdExponent0": 0,
+    "protocolFeeThresholdDigit1": 0,
+    "protocolFeeThresholdExponent1": 0
+  },
+  "interest": {
+    "protocolInterestFeePips": 150000,
+    "optimalPointBps": 9000,
+    "interestRateBaseBps": 100,
+    "interestRateOptimalBps": 400,
+    "interestRateAddBps": 2000,
+    "lendFactorBps": 10000
+  },
+  "borrowRisk": {
+    "borrowLimitBps": 8500,
+    "lendBorrowBps": 9000,
+    "liquidationPenaltyBps": 120,
+    "maxBorrowPerTickBps": 20000,
+    "maxBorrowPerTickRangeBps": 5250,
+    "tickBuffer": 22,
+    "tickRangeSize": 50
+  },
+  "curve": {
+    "swapPriceToleranceBps": 100,
+    "ann": 400000000,
+    "gamma": "100000000000000000",
+    "allowedExtraProfit": 2000000000000,
+    "adjustmentStep": 500000000000000,
+    "maTime": 12000,
+    "priceDecay": 300
+  },
+  "orders": {
+    "minTokenAmountValue": "10000000000000000000",
+    "maxFillTicks": 32
+  }
+}

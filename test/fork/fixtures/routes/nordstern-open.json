@@ -1,0 +1,34 @@
+{
+  "dst": "0x4200000000000000000000000000000000000006",
+  "fromAmount": "2000000000",
+  "gasEstimate": "915225",
+  "minToAmount": "734542020642406326",
+  "simulationBlock": 51906760,
+  "src": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "swaps": [
+    {
+      "amountIn": "2000000000",
+      "amountOut": "741907705781680640",
+      "gasUnits": 915225,
+      "hops": 1,
+      "route": [
+        {
+          "amountIn": "2000000000",
+          "amountOut": "741907705781680640",
+          "direction": "1_0",
+          "pool": "0xf524C1Bc1C64A2C99bc7eccf19EDe9a1d89d5a7C",
+          "tokenIn": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "tokenOut": "0x4200000000000000000000000000000000000006",
+          "type": "tessera"
+        }
+      ]
+    }
+  ],
+  "toAmount": "741961637012531642",
+  "tx": {
+    "data": "0x3f0bde25286a5692193a40e908d94bddbc988356cd7f1679eab40000000000000000000000007735940000000000000000000a319e1374fcffb6065692193a40e908d94bddbc988356cd7f1679eab48b3bb0d89ca7c218494feae32a293a084d7da7f4833589fcd6edb6e08f4c7c32d4f71b54bda02913420000000000000000000000000000000000000655555522005bcae1c2424d474bfd5ed477749e3e9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1f804f102f302f0020305f92ca4bdea6e7616900301ff",
+    "from": "0x8b3Bb0d89ca7C218494fEaE32a293A084D7Da7f4",
+    "to": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+    "value": "0"
+  }
+}

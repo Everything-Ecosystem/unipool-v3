@@ -1,0 +1,274 @@
+# ---------------------------------------------------------------------------- #
+#                                 Dependencies                                 #
+# ---------------------------------------------------------------------------- #
+
+[dependencies]
+"@aave-v3" = { version = "3.5.0", git = "https://github.com/aave-dao/aave-v3-origin", tag = "v3.5.0" }
+"@openzeppelin-contracts" = "5.4.0"
+"@openzeppelin-contracts-upgradeable" = "5.4.0"
+forge-std = "1.11.0"
+openzeppelin-foundry-upgrades = { version = "0.4.0", git = "https://github.com/OpenZeppelin/openzeppelin-foundry-upgrades.git", tag = "v0.4.0" }
+solady = "0.1.17"
+"@uniswap-universal-router" = { version = "2.1.0", git = "https://github.com/Uniswap/universal-router.git", rev = "8c79e6194284996ced266b4f7ee8cbbe75f65787" }
+
+# ---------------------------------------------------------------------------- #
+#                                Default profile                               #
+# ---------------------------------------------------------------------------- #
+
+[profile.default]
+solc_version = "0.8.38"
+# solc defaults to osaka since 0.8.31: the target stays explicit so a compiler bump never changes the opcode set
+evm_version = "cancun"
+optimizer = true
+# The IR pipeline at 10,000 optimizer runs, chosen for the gas of the state-changing calls, with every contract under
+# the EIP-170 size limit: at 100,000 runs some contracts no longer fit. The `code_size_limit` key stays unset on
+# purpose: forge lifts the size limit in tests only while it is, and setting it makes every test contract (hundreds
+# of KB) fail its own deployment.
+via_ir = true
+optimizer_runs = 10_000
+libs = ["dependencies"]
+show_progress = true
+ast = true
+build_info = true
+ffi = true
+extra_output = ["storageLayout"]
+# the deploy script reads seven implementation artifacts through the Upgrades library in one frame: with the 2^30
+# default, the memory expansion of that frame runs out of gas at the seventh
+gas_limit = "18446744073709551615"
+# solc warnings from the tests (mutability hints, unused parameters, test contracts over the size limit) and from the
+# dependencies are noise; those from src/ and script/ still print, except the script size warnings below.
+# `forge lint -D notes` fails on any warning of the compile it runs itself, so a dependency's would fail the lint of
+# this repository's files
+ignored_warnings_from = ["test", "dependencies"]
+# 5574 and 3860 are solc's EIP-170 code size and EIP-3860 initcode size warnings. A deploy script embeds the creation
+# code of what it deploys and can exceed both, but a script contract only runs in forge's local EVM, never on chain.
+# src/ keeps both warnings: there they flag a contract that would not deploy.
+# 5667 is solc's unused-parameter warning. In UniPoolPair.sol it flags the named return values of the relay functions:
+# `_forward` returns the library's returndata itself and never assigns them, while this codebase names every return
+# value. Every other src/ file keeps the warning
+ignored_error_codes_from = [["script", [5574, 3860]], ["src/UniPoolPair.sol", [5667]]]
+# 4591, "more than 256 warnings", counts the tests' warnings before forge drops them; a build without the tests
+# (`forge build --skip test`) stays under the cap and prints every src/ warning.
+# 2394 is solc's generic EIP-1153 notice on the first `tstore` it compiles: transient storage is deliberate here (the
+# guards, markers, caches and flags of the pair, the router and the supply token)
+ignored_error_codes = [4591, 2394]
+
+# -------------------------------- Remappings -------------------------------- #
+
+# Every remapping, explicit, auto-detection off: forge otherwise walks dependencies/ and picks one copy of each
+# nested library it finds, and the pick is not stable from one machine or run to the next (ds-test/ has a dozen
+# copies). Each contract's metadata records the whole list, so an unstable pick changes every bytecode hash, and
+# forge's cache, which does not see remappings, then mixes artifacts of the two picks. The list also holds what the
+# dependencies' own imports need; `forge remappings` prints it
+auto_detect_remappings = false
+remappings = [
+    "@aave-v3-3.5.0/=dependencies/@aave-v3-3.5.0/",
+    "@aave-v3/=dependencies/@aave-v3-3.5.0/src/",
+    "@ensdomains/=dependencies/@uniswap-universal-router-2.1.0/lib/v4-periphery/lib/v4-core/node_modules/@ensdomains/",
+    "@openzeppelin-contracts-5.4.0/=dependencies/@openzeppelin-contracts-5.4.0/",
+    "@openzeppelin-contracts-5/=dependencies/@openzeppelin-contracts-5.4.0/",
+    "@openzeppelin-contracts-upgradeable-5.4.0/=dependencies/@openzeppelin-contracts-upgradeable-5.4.0/",
+    "@openzeppelin-contracts-upgradeable-5/=dependencies/@openzeppelin-contracts-upgradeable-5.4.0/",
+    "@openzeppelin/contracts-upgradeable/=dependencies/@aave-v3-3.5.0/lib/solidity-utils/lib/openzeppelin-contracts-upgradeable/contracts/",
+    "@openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.4.0/",
+    "@uniswap-universal-router-2.1.0/=dependencies/@uniswap-universal-router-2.1.0/",
+    "@uniswap-universal-router-2/=dependencies/@uniswap-universal-router-2.1.0/",
+    "@uniswap/v2-core/=dependencies/@uniswap-universal-router-2.1.0/node_modules/@uniswap/v2-core/",
+    "@uniswap/v3-core/=dependencies/@uniswap-universal-router-2.1.0/node_modules/@uniswap/v3-core/",
+    "@uniswap/v3-periphery/=dependencies/@uniswap-universal-router-2.1.0/lib/v3-periphery/",
+    "@uniswap/v4-core/=dependencies/@uniswap-universal-router-2.1.0/lib/v4-periphery/lib/v4-core/",
+    "@uniswap/v4-periphery/=dependencies/@uniswap-universal-router-2.1.0/lib/v4-periphery/",
+    "erc4626-tests/=dependencies/@aave-v3-3.5.0/lib/solidity-utils/lib/openzeppelin-contracts-upgradeable/lib/erc4626-tests/",
+    "forge-gas-snapshot/=dependencies/@uniswap-universal-router-2.1.0/lib/permit2/lib/forge-gas-snapshot/src/",
+    "forge-std-1.11.0/=dependencies/forge-std-1.11.0/src/",
+    "forge-std/=dependencies/forge-std-1.11.0/src/",
+    "halmos-cheatcodes/=dependencies/@aave-v3-3.5.0/lib/solidity-utils/lib/openzeppelin-contracts-upgradeable/lib/halmos-cheatcodes/src/",
+    "hardhat/=dependencies/@uniswap-universal-router-2.1.0/lib/v4-periphery/lib/v4-core/node_modules/hardhat/",
+    "openzeppelin-contracts-upgradeable/=dependencies/@aave-v3-3.5.0/lib/solidity-utils/lib/openzeppelin-contracts-upgradeable/",
+    "openzeppelin-contracts/=dependencies/@uniswap-universal-router-2.1.0/lib/permit2/lib/openzeppelin-contracts/",
+    "openzeppelin-foundry-upgrades-0.4.0/=dependencies/openzeppelin-foundry-upgrades-0.4.0/src/",
+    "openzeppelin-foundry-upgrades-0.4/=dependencies/openzeppelin-foundry-upgrades-0.4.0/src/",
+    "openzeppelin-foundry-upgrades/=dependencies/openzeppelin-foundry-upgrades-0.4.0/src/",
+    "permit2/=dependencies/@uniswap-universal-router-2.1.0/lib/permit2/",
+    "solady-0.1.17/=dependencies/solady-0.1.17/src/",
+    "solady-0.1/=dependencies/solady-0.1.17/src/",
+    "solidity-utils/=dependencies/@aave-v3-3.5.0/lib/solidity-utils/",
+    "solmate/=dependencies/@uniswap-universal-router-2.1.0/lib/solmate/",
+    "v3-periphery/=dependencies/@uniswap-universal-router-2.1.0/lib/v3-periphery/contracts/",
+    "v4-core/=dependencies/@uniswap-universal-router-2.1.0/lib/v4-periphery/lib/v4-core/src/",
+    "v4-periphery/=dependencies/@uniswap-universal-router-2.1.0/lib/v4-periphery/",
+]
+
+# ---------------------------------- Fuzzing --------------------------------- #
+
+# Forge replays a persisted counterexample before it fuzzes anything, and `failure_persist_dir` defaults to
+# `cache/{fuzz,invariant}`. Pointing it at the corpus root puts every persisted artifact under one path, so
+# `rm -rf .corpus` is a complete cold start.
+[profile.default.fuzz]
+runs = 10_000
+corpus_dir = ".corpus"
+failure_persist_dir = ".corpus"
+
+# -------------------------------- Invariants -------------------------------- #
+
+[profile.default.invariant]
+runs = 1000
+depth = 15
+fail_on_revert = true
+corpus_dir = ".corpus"
+failure_persist_dir = ".corpus"
+shrink_run_limit = 50_000
+# call_override = true makes the invariant tests hang
+
+# ---------------------------------------------------------------------------- #
+#                                    Linter                                    #
+# ---------------------------------------------------------------------------- #
+
+[profile.default.lint]
+ignore = ["test/**/*"]
+exclude_lints = [
+    "mixed-case-function",
+    "unaliased-plain-import",
+    "block-timestamp",
+]
+
+# ---------------------------------------------------------------------------- #
+#                                    Format                                    #
+# ---------------------------------------------------------------------------- #
+
+[profile.default.fmt]
+line_length = 120
+bracket_spacing = true
+wrap_comments = true
+number_underscore = "thousands"
+sort_imports = true
+
+# ---------------------------------------------------------------------------- #
+#                                  CI profile                                  #
+# ---------------------------------------------------------------------------- #
+
+# The tests with legacy codegen (`FOUNDRY_PROFILE=ci`). Through the IR pipeline, the test tree needs more than 36 GB
+# of memory in one solc job, and hours in jobs that fit in less. The optimizer stays on: without it, legacy codegen
+# runs out of stack in UniPoolPairSweep. The AST, the build info and the storage layouts go: only the deploy flow
+# reads them. Its own out/ and cache, so that it never replaces the IR pipeline's artifacts in out/. Its gas figures
+# are not the production ones, and it checks neither that src/ compiles through the IR pipeline nor the EIP-170 sizes:
+# the default profile's build does (`forge build --sizes`). Forge lets a test read out/ alone: the tests that read
+# the ABI of the build under test read it here
+[profile.ci]
+via_ir = false
+ast = false
+build_info = false
+extra_output = []
+out = "out-ci"
+cache_path = "cache/ci"
+fs_permissions = [
+    { access = "read", path = "./out" },
+    { access = "read", path = "./out-ci" },
+]
+
+# ---------------------------------------------------------------------------- #
+#                                Pinned profile                                #
+# ---------------------------------------------------------------------------- #
+
+# The tests on the production bytecode, in one build: src/, script/ and the harnesses of test/harness compiled with
+# the default profile's settings (the IR pipeline), the test files with legacy codegen, minutes where the tests take
+# hours through the IR pipeline. A test never embeds what it deploys: `deployArtifact` (test/utils/DeployArtifact.sol)
+# loads it from this build's IR pipeline artifact file, and forge names it in the traces and the gas report, as it
+# knows every contract of the build.
+#
+# `compilation_restrictions` is what compiles the tests with the `legacy` compiler profile: it lists every test
+# folder but test/harness, whose `.t.sol` files are the harnesses. A restriction reaches every file that imports a
+# restricted one, so a harness imports no test file, and none can be put on src/.
+#
+# The libraries are linked at fixed addresses, because forge reads no artifact file whose bytecode still holds a link
+# placeholder, and by name it hands a legacy test the legacy twin. Forge then deploys none of them: the tests place
+# them (`placePinnedLibraries`, test/utils/PinnedLibraries.sol, which reads this list). Each address is the one a
+# creation by the deployer account of that file gets at the library's rank in the list, from nonce 1, so the
+# libraries are created there, by name in the traces. Its own out/ and cache: the artifacts of out/ stay unlinked, as
+# the deploy flow needs them.
+[profile.pinned]
+ast = false
+build_info = false
+extra_output = []
+out = "out-pinned"
+cache_path = "cache/pinned"
+additional_compiler_profiles = [{ name = "legacy", via_ir = false }]
+compilation_restrictions = [
+    { paths = "test/{bench,deploy,fork,gas,human-spec,integration,matrix,unit}/**/*.t.sol", via_ir = false },
+]
+fs_permissions = [
+    { access = "read", path = "./out" },
+    { access = "read", path = "./out-pinned" },
+    { access = "read", path = "./foundry.toml" },
+]
+libraries = [
+    "src/UniPoolRouter/SweepModule.sol:SweepModule:0xe6F97827484BA0041d08D66C299B4D115ecB816D",
+    "src/UniPoolRouter/libraries/AggregatorLib.sol:AggregatorLib:0x60D4E722A9a4f003f6A4661A1E8C57c6F33f1064",
+    "src/UniPoolRouter/libraries/UniPoolLib.sol:UniPoolLib:0x59Dc93dBaAB9d8825b29c43c59B9Bcb25a0e544f",
+    "src/libraries/CryptoSwapMath.sol:CryptoSwapMath:0xD80bb9a8031e51D3A49Bb7c6a6Df0794F7042372",
+    "src/libraries/UniPoolFactoryCreation.sol:UniPoolFactoryCreation:0xb9f01877121Fb442920Ed9E71504F51d02457316",
+    "src/libraries/UniPoolFactorySetters.sol:UniPoolFactorySetters:0xF9bE502F6a64dc5CB89ebfa1eB5c77AE10f17ECb",
+    "src/libraries/UniPoolPairAvailability.sol:UniPoolPairAvailability:0xF395e293EB969ba33572A222Ec246bf2AD4C2178",
+    "src/libraries/UniPoolPairBorrow.sol:UniPoolPairBorrow:0x45769BB0731941E75f8008eB96794A4fc3966be5",
+    "src/libraries/UniPoolPairBorrowSingle.sol:UniPoolPairBorrowSingle:0xc927D504517Fbeb3b350e9A4C82A5e8aD9CA12f5",
+    "src/libraries/UniPoolPairBurn.sol:UniPoolPairBurn:0xACAe59949C4532387E100dd3B4073A8e4291E4a5",
+    "src/libraries/UniPoolPairClaim.sol:UniPoolPairClaim:0x7a4793E0cd1939E0F01bA7ee51E8d605f9A06fE7",
+    "src/libraries/UniPoolPairEffectiveState.sol:UniPoolPairEffectiveState:0x63b34DE7ADa0AD290860EEA4BAB12ba84FeC161a",
+    "src/libraries/UniPoolPairFees.sol:UniPoolPairFees:0x149DA1622C523a21D5494740eC6C1e70F1C37c65",
+    "src/libraries/UniPoolPairFlash.sol:UniPoolPairFlash:0xB98253AB4A78B328C230F1DB9175a6579c882a6d",
+    "src/libraries/UniPoolPairFlip.sol:UniPoolPairFlip:0xc6b67280476c762114e293af669A6F9cCd5B140B",
+    "src/libraries/UniPoolPairGetters.sol:UniPoolPairGetters:0xFbd8f164C1a348612450bad68A93d93ce062f150",
+    "src/libraries/UniPoolPairIntents.sol:UniPoolPairIntents:0x5941DAfbc0A507E6A72B66a22EACe6701c17129D",
+    "src/libraries/UniPoolPairLend.sol:UniPoolPairLend:0xe70B907B97B2F034A9B7590e03b18fE443919837",
+    "src/libraries/UniPoolPairLimitOrder.sol:UniPoolPairLimitOrder:0xbeaEB4d01b934C9d93e050894D07c4215D9584B5",
+    "src/libraries/UniPoolPairLimitOrderExit.sol:UniPoolPairLimitOrderExit:0xDbe3Ec395CBe3b17b9A6fcc491BD3a0E8eB152fe",
+    "src/libraries/UniPoolPairLiquidate.sol:UniPoolPairLiquidate:0x1411Ba2c3dD71304987c5ba01364ecB8dEf94626",
+    "src/libraries/UniPoolPairLiquidateCommit.sol:UniPoolPairLiquidateCommit:0x5423d2DCD2D07dB0c929eb6e537Fc028895966B4",
+    "src/libraries/UniPoolPairLiquidatePreview.sol:UniPoolPairLiquidatePreview:0xAB6Fcd5C6D2c357eF47629471536B0916b1355D5",
+    "src/libraries/UniPoolPairMarketSetters.sol:UniPoolPairMarketSetters:0xfe4A96555862bdE2831838c952E79693cE555864",
+    "src/libraries/UniPoolPairMint.sol:UniPoolPairMint:0x2701A97ad4D6136602d39Be657414766114A1C66",
+    "src/libraries/UniPoolPairMoveLoan.sol:UniPoolPairMoveLoan:0xeC4a1bBd8a61919f08d59d5304A393a52a4D4597",
+    "src/libraries/UniPoolPairPriceEma.sol:UniPoolPairPriceEma:0xffaBD8E4fAf91bE6303Bf61079D918a19cb5E3B0",
+    "src/libraries/UniPoolPairRamp.sol:UniPoolPairRamp:0x89e330f32752Cb2A3feAae9594Af0E616E722380",
+    "src/libraries/UniPoolPairRepay.sol:UniPoolPairRepay:0x5462255cf3239C616b8b087d22DD6fe8111A0979",
+    "src/libraries/UniPoolPairRepeg.sol:UniPoolPairRepeg:0x3A15C3aA56e18ad202548DA99F5C89068532864B",
+    "src/libraries/UniPoolPairSetters.sol:UniPoolPairSetters:0xc0c0bA6DE646C482E8f7Aea0fe409DC444442c85",
+    "src/libraries/UniPoolPairState.sol:UniPoolPairState:0x1CfDfB79CAd5AE32Bb812c6d3039444Dd6aAD0C2",
+    "src/libraries/UniPoolPairSupply.sol:UniPoolPairSupply:0x29fded6DA7FDBc6335A2c1e041E7C7d3d917b798",
+    "src/libraries/UniPoolPairSurplus.sol:UniPoolPairSurplus:0x61de91e27d21f216A86b8c1ccaeb49C308dB037D",
+    "src/libraries/UniPoolPairSwap.sol:UniPoolPairSwap:0x28b8fFf889bFee1aD92761591bBd5A1401d217dc",
+    "src/libraries/UniPoolPairSwapFencePreview.sol:UniPoolPairSwapFencePreview:0xbBfB4Efb0f7CEA86832DD79dfd5B2344eb01763d",
+    "src/libraries/UniPoolPairSweep.sol:UniPoolPairSweep:0xe1920241a91432BDc2076018aec93e630Bb652a0",
+    "src/libraries/UniPoolPairSweepInverse.sol:UniPoolPairSweepInverse:0xdCdD02624df6Ea2e77252F45fD03D219F1f3fb38",
+    "src/libraries/UniPoolPairSweepPlan.sol:UniPoolPairSweepPlan:0x85025eE9bED0f654B120eA186c93e2966d8ac748",
+    "src/libraries/UniPoolPairTicks.sol:UniPoolPairTicks:0xf684cb17eC042A09860910c0c65Ade3A8Fc45b8b",
+    "src/libraries/UniPoolPairTransferLoan.sol:UniPoolPairTransferLoan:0x6eF56561Aae2A6bEEF1D665C829b03145B7DC191",
+]
+
+# ---------------------------------------------------------------------------- #
+#                                  Deployments                                 #
+# ---------------------------------------------------------------------------- #
+
+[rpc_endpoints]
+mainnet = "${URL_ETH_MAINNET}"
+arbitrum = "${URL_ARBITRUM_MAINNET}"
+base = "${URL_BASE_MAINNET}"
+bsc = "${URL_BSC_MAINNET}"
+polygon = "${URL_POLYGON_MAINNET}"
+sepolia = "${URL_SEPOLIA}"
+anvil = "${URL_ANVIL}"
+
+[etherscan]
+mainnet = { key = "${ETHERSCAN_API_KEY}" }
+arbitrum = { key = "${ETHERSCAN_API_KEY}" }
+base = { key = "${ETHERSCAN_API_KEY}" }
+bsc = { key = "${ETHERSCAN_API_KEY}" }
+polygon = { key = "${ETHERSCAN_API_KEY}" }
+
+# ---------------------------------------------------------------------------- #
+#                                    Soldeer                                   #
+# ---------------------------------------------------------------------------- #
+
+[soldeer]
+remappings_location = "config"
+recursive_deps = true
